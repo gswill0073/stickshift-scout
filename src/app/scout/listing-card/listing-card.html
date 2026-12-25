@@ -1,0 +1,93 @@
+@let vehicle = listing();
+<article class="vehicle-card">
+  <div class="photo">
+    <scout-listing-photo [listing]="vehicle" />
+    <button
+      class="icon-button save"
+      type="button"
+      [class.active]="saved()"
+      [attr.aria-label]="'Watch ' + title()"
+      [attr.aria-pressed]="saved()"
+      (click)="saveListing.emit(vehicle.id)"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z" /></svg>
+    </button>
+  </div>
+  <div class="content">
+    <div class="listing-status">
+      <span
+        >{{ vehicle.condition === 'new' ? 'New' : 'Used' }} ·
+        {{ vehicle.sellerType === 'private' ? 'Private seller' : 'Dealer' }}</span
+      >
+      <span class="entry" [class.confirmed]="vehicle.entry === 'confirmed'">{{
+        vehicle.entry === 'confirmed' ? 'Entry + start confirmed' : 'Needs verification'
+      }}</span>
+    </div>
+    <h3>{{ title() }}</h3>
+    <p class="meta">
+      @if (vehicle.city) {
+        {{ vehicle.city }}
+      }
+      @if (vehicle.distance !== null) {
+        · {{ vehicle.distance }} mi away
+      }
+      @if (vehicle.mileage !== null) {
+        · {{ vehicle.mileage | number }} mi odometer
+      }
+    </p>
+    <div class="price" aria-label="Asking price">
+      {{ price() | currency: 'USD' : 'symbol' : '1.0-0' }}
+    </div>
+    @if (benchmark(); as comp) {
+      <p class="benchmark" [class.below]="difference() !== null && difference()! < 0">
+        @if (difference(); as delta) {
+          {{ magnitude(delta) | currency: 'USD' : 'symbol' : '1.0-0' }}
+          {{ delta < 0 ? 'below' : 'above' }} median · {{ comp.count }} comps
+        } @else {
+          @if (comp.count < 3) {
+            {{ comp.count }} comparable {{ comp.count === 1 ? 'car' : 'cars' }} · limited data
+          } @else {
+            At comparable median · {{ comp.count }} comps
+          }
+        }
+      </p>
+    } @else {
+      <p class="benchmark">No close price comparisons</p>
+    }
+    <div class="card-actions">
+      <button
+        class="button button-secondary"
+        type="button"
+        [attr.aria-pressed]="selected()"
+        [disabled]="compareDisabled() && !selected()"
+        (click)="compareListing.emit(vehicle.id)"
+      >
+        {{ selected() ? 'Selected for compare' : 'Compare' }}
+      </button>
+      @if (vehicle.url) {
+        <a [href]="vehicle.url" target="_blank" rel="noopener noreferrer">Open seller listing</a>
+      }
+    </div>
+    @if (alternatives().length) {
+      <details>
+        <summary>{{ alternatives().length + 1 }} offers for this car</summary>
+        <ul>
+          <li>
+            <span>{{ vehicle.seller }}</span><strong>{{
+              price() | currency: 'USD' : 'symbol' : '1.0-0'
+            }}</strong>
+          </li>
+          @for (offer of alternatives(); track offer.id) {
+            <li>
+              <span>{{ offer.seller }}</span><strong>{{
+                askingPrice(offer) | currency: 'USD' : 'symbol' : '1.0-0'
+              }}</strong>
+            </li>
+          }
+        </ul>
+      </details>
+    } @else {
+      <p class="seller">{{ vehicle.seller }}</p>
+    }
+  </div>
+</article>

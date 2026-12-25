@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(0.9rem, 2vw, 1.18rem);
+  height: 100%;
+}
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.022em;
+}
+p {
+  margin: 0.18rem 0 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.activity ul {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.activity li {
+  padding: 0.8rem 0;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+.activity li:last-child {
+  border-bottom: 0;
+}
+.activity strong {
+  font-size: 0.81rem;
+  display: block;
+}
+.activity small {
+  color: var(--muted);
+  font-size: 0.73rem;
+  display: block;
+}
+.activity-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.45rem;
+  background: #322719;
+  color: var(--accent-soft);
+}
+.activity-mark.drop {
+  background: #1f322b;
+  color: var(--positive);
+}
+.activity-value {
+  color: var(--accent-soft);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+.activity-value.drop {
+  color: var(--positive);
+}

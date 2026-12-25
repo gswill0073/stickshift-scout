@@ -1,0 +1,278 @@
+@if (page() === 'dashboard') {
+  <scout-search-hero
+    (browse)="
+      browseHeading.scrollIntoView({ block: 'start' }); browseHeading.focus({ preventScroll: true })
+    "
+  />
+  <section class="stats" aria-label="Search overview">
+    <div class="stat">
+      <span>Matching cars</span><strong>{{ vehicleCount }}</strong
+      ><small>New and used</small>
+    </div>
+    <a class="stat" routerLink="/watchlist"
+      ><span>Watchlist</span><strong>{{ watched().length }}</strong
+      ><small>Saved on this device</small></a
+    >
+    <div class="stat">
+      <span>Recent price drops</span><strong>{{ dropCount }}</strong
+      ><small>In the sample inventory</small>
+    </div>
+  </section>
+  <section class="overview" aria-label="Pricing overview">
+    <scout-market-panel [snapshots]="snapshots" />
+    <scout-recent-activity [activity]="activity" />
+  </section>
+  <section class="inventory" aria-labelledby="browse-title">
+    <div class="section-heading">
+      <div>
+        <h2 #browseHeading id="browse-title" tabindex="-1">Matching cars</h2>
+        <p>Sample listings within 150 miles of Louisville</p>
+      </div>
+      <a class="button button-secondary" routerLink="/watchlist">Open watchlist</a>
+    </div>
+    <div class="filters">
+      <label
+        >Search
+        <input
+          #search
+          type="search"
+          placeholder="Model, seller, or city"
+          [value]="term()"
+          (input)="term.set(search.value)"
+      /></label>
+      <label
+        ><span id="inventory-condition-label">Condition</span>
+        <select
+          #conditionFilter
+          aria-labelledby="inventory-condition-label"
+          [value]="condition()"
+          (change)="setCondition(conditionFilter.value)"
+        >
+          <option value="all">New and used</option>
+          <option value="new">New</option>
+          <option value="used">Used</option>
+        </select></label
+      >
+      <label
+        ><span id="inventory-seller-label">Seller</span>
+        <select
+          #sellerFilter
+          aria-labelledby="inventory-seller-label"
+          [value]="sellerType()"
+          (change)="setSellerType(sellerFilter.value)"
+        >
+          <option value="all">All sellers</option>
+          <option value="dealer">Dealers</option>
+          <option value="private">Private sellers</option>
+        </select></label
+      >
+      <label class="checkbox"
+        ><input
+          #verified
+          type="checkbox"
+          [checked]="confirmedOnly()"
+          (change)="confirmedOnly.set(verified.checked)"
+        />
+        Confirmed entry + start</label
+      >
+    </div>
+    <div class="results-meta" aria-live="polite">
+      {{ matches().length }} {{ matches().length === 1 ? 'car' : 'cars' }} ·
+      {{ comparisons().length }}/{{ maxComparisons }} selected to compare
+    </div>
+    @if (comparisons().length > 1) {
+      <section class="panel comparison" aria-labelledby="comparison-heading">
+        <div class="section-heading">
+          <h3 id="comparison-heading">Compare selected cars</h3>
+          <button class="button button-secondary" type="button" (click)="compareIds.set([])">
+            Clear selection
+          </button>
+        </div>
+        <div
+          class="table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Side-by-side listing comparison"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Listing</th>
+                @for (listing of comparisons(); track listing.id) {
+                  <th scope="col">{{ listingTitle(listing) }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Asking price</th>
+                @for (listing of comparisons(); track listing.id) {
+                  <td>{{ askingPrice(listing) | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">Condition</th>
+                @for (listing of comparisons(); track listing.id) {
+                  <td>{{ listing.condition === 'new' ? 'New' : 'Used' }}</td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">Mileage</th>
+                @for (listing of comparisons(); track listing.id) {
+                  <td>
+                    {{ listing.mileage === null ? 'Unknown' : (listing.mileage | number) + ' mi' }}
+                  </td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">Seller</th>
+                @for (listing of comparisons(); track listing.id) {
+                  <td>{{ listing.seller }}</td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">Entry + start</th>
+                @for (listing of comparisons(); track listing.id) {
+                  <td>{{ listing.entry === 'confirmed' ? 'Confirmed' : 'Needs verification' }}</td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">Comparable median</th>
+                @for (listing of comparisons(); track listing.id) {
+                  <td>
+                    @if (benchmark(listing.id); as comp) {
+                      {{ comp.amount | currency: 'USD' : 'symbol' : '1.0-0' }} ·
+                      {{ comp.count }} comps
+                    } @else {
+                      Insufficient data
+                    }
+                  </td>
+                }
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    <div class="vehicle-grid">
+      @for (offers of matches(); track offers[0].vehicleId) {
+        @let listing = offers[0];
+        <scout-listing-card
+          [listing]="listing"
+          [alternatives]="offers.slice(1)"
+          [benchmark]="benchmark(listing.id)"
+          [saved]="store.savedIds().has(listing.id)"
+          [selected]="compareIds().includes(listing.id)"
+          [compareDisabled]="compareIds().length >= maxComparisons"
+          (saveListing)="store.toggle($event)"
+          (compareListing)="toggleComparison($event)"
+        />
+      } @empty {
+        <p class="panel empty">No cars match these filters.</p>
+      }
+    </div>
+  </section>
+} @else if (page() === 'watchlist') {
+  <div class="section-heading page-heading">
+    <div>
+      <h1>Watchlist</h1>
+      <p>Your saved cars and price history on this device.</p>
+    </div>
+    <button class="button button-primary" type="button" (click)="listingDialog().openAdd()">
+      + Add a listing
+    </button>
+  </div>
+  @if (store.storageUnavailable()) {
+    <p class="panel storage-error" role="status">
+      Browser storage is unavailable. Changes may be lost when you close this page.
+    </p>
+  }
+  <div class="watchlist">
+    @for (item of watched(); track item.listing.id) {
+      <article class="panel watched-card">
+        <div class="watched-main">
+          @if (item.listing.photo) {
+            <scout-listing-photo [listing]="item.listing" />
+          }
+          <div class="watched-title">
+            <h2>{{ listingTitle(item.listing) }}</h2>
+            <p>
+              {{ item.listing.seller }} ·
+              {{
+                item.listing.entry === 'confirmed'
+                  ? 'Entry + start confirmed'
+                  : 'Needs verification'
+              }}
+            </p>
+          </div>
+          <div>
+            <strong>{{
+              item.history[0].amount | currency: 'USD' : 'symbol' : '1.0-2'
+            }}</strong><small>Latest asking price</small>
+          </div>
+        </div>
+        @if (item.record.quote !== null) {
+          <p>
+            Out-the-door quote
+            <strong>{{ item.record.quote | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+          </p>
+        }
+        <details>
+          <summary>Asking-price history ({{ item.history.length }})</summary>
+          <ul class="history">
+            @for (point of item.history; track point.date) {
+              <li>
+                <time [attr.datetime]="point.date">{{
+                  point.date | date: 'MMM d, y' : 'UTC'
+                }}</time><span>{{ point.manual ? 'Entered by you' : 'Sample data' }}</span
+                ><strong>{{ point.amount | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+              </li>
+            }
+          </ul>
+        </details>
+        <div class="watch-actions">
+          <button
+            class="button button-secondary"
+            type="button"
+            (click)="listingDialog().openEdit(item.listing, item.record.quote)"
+          >
+            Record prices
+          </button>
+          <button
+            class="button button-quiet"
+            type="button"
+            [attr.aria-label]="'Remove ' + listingTitle(item.listing)"
+            (click)="store.toggle(item.listing.id)"
+          >
+            Remove
+          </button>
+          @if (item.listing.url) {
+            <a [href]="item.listing.url" target="_blank" rel="noopener noreferrer"
+              >Open seller listing</a
+            >
+          }
+        </div>
+      </article>
+    } @empty {
+      <div class="panel empty">
+        <h2>Your watchlist is empty</h2>
+        <p>Save a match or paste a listing link.</p>
+        <a class="button button-secondary" routerLink="/">Browse matches</a>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="section-heading page-heading">
+    <div>
+      <h1>Market trends</h1>
+      <p>Median asking prices across matching cars within 150 miles of Louisville.</p>
+    </div>
+  </div>
+  <scout-market-panel [snapshots]="snapshots" />
+  <p class="trend-note">
+    Each sample snapshot counts a car once, using its lowest asking price. Changes can reflect which
+    cars are listed on each date.
+  </p>
+}
+
+<scout-saved-listing-dialog />

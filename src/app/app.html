@@ -1,0 +1,36 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" routerLink="/" aria-label="Stickshift Scout dashboard">
+      <span class="brand-icon" aria-hidden="true"
+        ><svg viewBox="0 0 24 24">
+          <path d="M6 5v14m6-14v14m6-14v7H6" />
+          <path d="M5 5h2m4 0h2m4 0h2M5 19h2m4 0h2" /></svg
+      ></span>
+      <span>Stickshift <strong>Scout</strong></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        ><svg aria-hidden="true" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="6" height="6" rx="1" />
+          <rect x="14" y="4" width="6" height="6" rx="1" />
+          <rect x="4" y="14" width="6" height="6" rx="1" />
+          <rect x="14" y="14" width="6" height="6" rx="1" /></svg
+        >Dashboard</a
+      >
+      <a routerLink="/watchlist" routerLinkActive="active" ariaCurrentWhenActive="page"
+        ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z" /></svg
+        >Watchlist</a
+      >
+      <a routerLink="/trends" routerLinkActive="active" ariaCurrentWhenActive="page"
+        ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-4 3 3 5-6" /></svg
+        >Trends</a
+      >
+    </nav>
+    <span class="sample"><span class="status-dot"></span> Sample data</span>
+  </div>
+</header>
+<main id="main-content"><router-outlet /></main>

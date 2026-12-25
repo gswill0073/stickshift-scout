@@ -1,0 +1,21 @@
+<section class="panel activity" aria-labelledby="activity-title">
+  <h2 id="activity-title">Recent activity</h2>
+  <p class="description">New matches and price drops</p>
+  <ul>
+    @for (event of activity(); track event.listing.id) {
+      <li>
+        <span class="activity-mark" [class.drop]="event.drop" aria-hidden="true">{{
+          event.drop ? '↘' : '+'
+        }}</span>
+        <div>
+          <strong>{{ listingTitle(event.listing) }}</strong><small
+            >{{ event.date | date: 'MMM d' : 'UTC' }} · {{ event.listing.city }}</small
+          >
+        </div>
+        <span class="activity-value" [class.drop]="event.drop">{{
+          event.drop ? '−' + (event.drop | currency: 'USD' : 'symbol' : '1.0-0') : 'New match'
+        }}</span>
+      </li>
+    }
+  </ul>
+</section>

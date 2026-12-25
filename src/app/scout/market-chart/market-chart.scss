@@ -1,0 +1,71 @@
+.plot {
+  display: grid;
+  grid-template-columns: 3.35rem minmax(0, 1fr);
+  gap: 0.5rem;
+  margin-top: 1.35rem;
+}
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 1.8rem;
+}
+.axis,
+.dates {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+svg {
+  width: 100%;
+  height: 8.5rem;
+  display: block;
+  overflow: visible;
+}
+.gridline {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+  vector-effect: non-scaling-stroke;
+}
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.fill {
+  fill: var(--accent);
+  opacity: 0.09;
+}
+.end {
+  fill: var(--accent);
+}
+.dates {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.55rem;
+}
+summary {
+  min-height: 2.75rem;
+  display: list-item;
+  line-height: 2.75rem;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.84rem;
+}
+table {
+  width: 100%;
+  margin: 0.25rem 0 0.5rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.83rem;
+}
+th,
+td {
+  padding: 0.45rem 0.3rem;
+  border-top: 1px solid var(--border);
+}
