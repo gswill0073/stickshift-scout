@@ -4,9 +4,11 @@
   <ul>
     @for (event of activity(); track event.listing.id) {
       <li>
-        <span class="activity-mark" [class.drop]="event.drop" aria-hidden="true">{{
-          event.drop ? '↘' : '+'
-        }}</span>
+        <span class="activity-mark" [class.drop]="event.drop" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path [attr.d]="event.drop ? 'M5 6l12 12m-7 0h7v-7' : 'M12 5v14M5 12h14'" />
+          </svg>
+        </span>
         <div>
           <strong>{{ listingTitle(event.listing) }}</strong><small
             >{{ event.date | date: 'MMM d' : 'UTC' }} · {{ event.listing.city }}</small
