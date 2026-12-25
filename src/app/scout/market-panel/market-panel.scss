@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+.trend {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(0.9rem, 2vw, 1.18rem);
+  height: 100%;
+}
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: center;
+}
+h2 {
+  margin: 0;
+  letter-spacing: -0.022em;
+  font-size: 1.15rem;
+}
+p {
+  margin: 0.18rem 0 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.segment {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: #131416;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.15rem;
+}
+.segment button {
+  padding: 0.25rem 0.6rem;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: 0.34rem;
+  min-height: 2.75rem;
+  font-size: 0.8rem;
+}
+.segment button[aria-pressed='true'] {
+  background: #302619;
+  color: var(--accent-soft);
+}
+.quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  margin-top: 0.7rem;
+}
+.quote strong {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.quote span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.quote .positive {
+  color: var(--positive);
+}

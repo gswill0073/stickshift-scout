@@ -1,0 +1,48 @@
+@if (chart(); as plot) {
+  <div class="plot" aria-hidden="true">
+    <div class="axis" aria-hidden="true">
+      @for (tick of plot.axis; track $index) {
+        <span>{{ tick / 1000 | currency: 'USD' : 'symbol' : '1.0-2' }}k</span>
+      }
+    </div>
+    <div class="graph">
+      <svg viewBox="0 0 640 190" preserveAspectRatio="none">
+        <path d="M0 6H640 M0 92H640 M0 178H640" class="gridline" />
+        <polygon [attr.points]="plot.fill" class="fill" />
+        <polyline [attr.points]="plot.line" class="line" />
+        <circle [attr.cx]="plot.last.x" [attr.cy]="plot.last.y" r="4" class="end" />
+      </svg>
+      <div class="dates">
+        @for (date of plot.dates; track $index) {
+          <span>{{ date | date: 'MMM d' : 'UTC' }}</span>
+        }
+      </div>
+    </div>
+  </div>
+  <details>
+    <summary>View chart data</summary>
+    <table>
+      <caption class="visually-hidden">
+        Median asking price and vehicles in each snapshot
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Median</th>
+          <th scope="col">Vehicles</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (point of points(); track point.date) {
+          <tr>
+            <td>{{ point.date | date: 'MMM d' : 'UTC' }}</td>
+            <td>{{ point.amount | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+            <td>{{ point.count }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+} @else {
+  <p>Price trends will appear when there are matching snapshots.</p>
+}

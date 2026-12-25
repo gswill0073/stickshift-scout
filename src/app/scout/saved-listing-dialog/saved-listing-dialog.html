@@ -1,0 +1,126 @@
+<dialog #dialog aria-labelledby="listing-dialog-title">
+  <div class="dialog-header">
+    <h2 id="listing-dialog-title">
+      {{ editedListingTitle() ? 'Record prices' : 'Add a listing' }}
+    </h2>
+    <button class="icon-button" type="button" aria-label="Close dialog" (click)="close()">×</button>
+  </div>
+  @if (editedListingTitle(); as name) {
+    <p>{{ name }}</p>
+    <form [formGroup]="editForm" (ngSubmit)="savePrices()" novalidate>
+      <label
+        >New asking price
+        <input
+          type="number"
+          formControlName="asking"
+          min="0.01"
+          [max]="maxPrice"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="Optional"
+      /></label>
+      <label
+        >Out-the-door quote
+        <input
+          type="number"
+          formControlName="quote"
+          min="0.01"
+          [max]="maxPrice"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="Optional"
+      /></label>
+      @if (message()) {
+        <p class="form-error" role="alert">{{ message() }}</p>
+      }
+      <button class="button button-primary" type="submit">Save prices</button>
+    </form>
+  } @else {
+    <form [formGroup]="addForm" (ngSubmit)="saveListing()" novalidate>
+      <label
+        >Listing link
+        <input
+          type="url"
+          formControlName="url"
+          placeholder="https://"
+          autocomplete="url"
+          maxlength="2048"
+          required
+      /></label>
+      <div class="form-row">
+        <label
+          >Year
+          <input
+            type="number"
+            formControlName="year"
+            min="1900"
+            [max]="maxYear"
+            inputmode="numeric"
+            required
+        /></label>
+        <label>Make <input type="text" formControlName="make" maxlength="60" required /></label>
+      </div>
+      <div class="form-row">
+        <label>Model <input type="text" formControlName="model" maxlength="60" required /></label>
+        <label
+          >Trim <input type="text" formControlName="trim" maxlength="60" placeholder="Optional"
+        /></label>
+      </div>
+      <div class="form-row">
+        <label
+          >Asking price
+          <input
+            type="number"
+            formControlName="asking"
+            min="0.01"
+            [max]="maxPrice"
+            step="0.01"
+            inputmode="decimal"
+            required
+        /></label>
+        <label
+          >Mileage
+          <input
+            type="number"
+            formControlName="mileage"
+            min="0"
+            max="999999"
+            inputmode="numeric"
+            placeholder="Optional"
+        /></label>
+      </div>
+      <div class="form-row">
+        <label
+          ><span id="saved-condition-label">Condition</span>
+          <select formControlName="condition" aria-labelledby="saved-condition-label">
+            <option value="used">Used</option>
+            <option value="new">New</option>
+          </select></label
+        >
+        <label
+          ><span id="saved-seller-label">Seller</span>
+          <select formControlName="sellerType" aria-labelledby="saved-seller-label">
+            <option value="private">Private seller</option>
+            <option value="dealer">Dealer</option>
+          </select></label
+        >
+      </div>
+      <label
+        >Photo link
+        <input
+          type="url"
+          formControlName="photoUrl"
+          placeholder="Optional direct image link"
+          maxlength="2048"
+      /></label>
+      <label class="checkbox"
+        ><input type="checkbox" formControlName="verified" /> I've confirmed pocket-fob entry and
+        push-button start</label
+      >
+      @if (message()) {
+        <p class="form-error" role="alert">{{ message() }}</p>
+      }
+      <button class="button button-primary" type="submit">Save listing</button>
+    </form>
+  }
+</dialog>

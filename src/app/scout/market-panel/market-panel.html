@@ -1,0 +1,37 @@
+<section class="panel trend" aria-labelledby="trend-title">
+  <div class="section-heading">
+    <div>
+      <h2 id="trend-title">Market trends</h2>
+      <p>Median asking price · Sample data</p>
+    </div>
+    <div class="segment" role="group" aria-label="Market trend condition">
+      <button
+        type="button"
+        [attr.aria-pressed]="trendCondition() === 'used'"
+        (click)="trendCondition.set('used')"
+      >
+        Used
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="trendCondition() === 'new'"
+        (click)="trendCondition.set('new')"
+      >
+        New
+      </button>
+    </div>
+  </div>
+  @if (latestMarketPrice(); as value) {
+    <div class="quote">
+      <strong>{{ value.amount | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+      @if (marketChange() !== null) {
+        <span [class.positive]="marketChange()! < 0"
+          >{{ marketChange()! > 0 ? '+' : '' }}{{ marketChange() | number: '1.1-1' }}% over
+          period</span
+        >
+      }
+    </div>
+    <p class="sample-size">{{ value.count }} cars on {{ value.date | date: 'MMM d' : 'UTC' }}</p>
+  }
+  <scout-market-chart [points]="series()" />
+</section>

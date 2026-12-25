@@ -1,0 +1,17 @@
+<section class="hero" aria-labelledby="hero-title">
+  <img src="photos/scout-hero.webp" alt="" fetchpriority="high" />
+  <div class="hero-content">
+    <p class="location">
+      <span class="status-dot"></span> Louisville, KY <span class="divider"></span> 150-mile radius
+    </p>
+    <h1 id="hero-title">Find your next<br />stick shift.</h1>
+    <p>Compare cars across sellers and see how their prices move.</p>
+    <button type="button" class="button button-primary" (click)="browse.emit()">
+      Browse matches <span aria-hidden="true">↓</span>
+    </button>
+  </div>
+</section>
+<div class="criteria" aria-label="Search criteria">
+  <span>Manual transmission</span><span>4 passenger doors</span><span>Pocket-fob entry</span
+  ><span>Push-button start</span>
+</div>

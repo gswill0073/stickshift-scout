@@ -1,0 +1,17 @@
+@let vehicle = listing();
+@let photo = vehicle.photo;
+@if (photo && failedPhoto() !== photo.src) {
+  <img
+    [src]="photo.src"
+    [alt]="photo.sample ? 'Illustration of ' + listingTitle(vehicle) : listingTitle(vehicle)"
+    loading="lazy"
+    decoding="async"
+    referrerpolicy="no-referrer"
+    (error)="failedPhoto.set(photo.src)"
+  />
+  @if (photo.sample) {
+    <span class="photo-label">Sample photo</span>
+  }
+} @else {
+  <span class="empty-photo">Photo unavailable</span>
+}
