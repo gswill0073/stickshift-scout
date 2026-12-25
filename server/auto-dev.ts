@@ -138,7 +138,7 @@ export async function fetchInventory(
         redirect: 'error',
       });
       if (!response.ok) throw new Error(`Auto.dev inventory returned HTTP ${response.status}`);
-      const payload = await response.json<ProviderPage>();
+      const payload = (await response.json()) as ProviderPage;
       if (!Array.isArray(payload?.data) || payload.data.length > PAGE_SIZE) {
         throw new Error('Unexpected Auto.dev inventory response');
       }

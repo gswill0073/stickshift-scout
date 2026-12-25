@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist/stickshift-scout/browser",
+  "functions": {
+    "api/scout.ts": {
+      "includeFiles": "dist/stickshift-scout/shell/index.html"
+    },
+    "api/refresh-inventory.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }],
+      "maxDuration": 120
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/scout" },
+    { "source": "/index.html", "destination": "/api/scout" }
+  ],
+  "schedules": {
+    "refresh-inventory": {
+      "schedule": "0 13 * * *",
+      "function": "api/refresh-inventory"
+    }
+  }
+}

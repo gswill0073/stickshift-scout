@@ -23,6 +23,6 @@ In the repository, set **Settings → Pages → Build and deployment → Source*
 
 After a successful deployment, the site is available at `https://gswill0073.github.io/stickshift-scout/`.
 
-## Enable private live inventory
+## Enable private live inventory on Vercel
 
-The [inventory worker setup](worker/README.md) covers the Auto.dev key, Cloudflare Access, and the free-tier request limits. GitHub Pages continues to host the public sample build. The private live site uses the same Angular build, with its own browser-local watchlist.
+The [Vercel setup guide](server/README.md) covers the Hobby deployment, server-only secrets, private Blob cache, and daily call cap. Your watchlist is stored in the current browser for each site URL.
