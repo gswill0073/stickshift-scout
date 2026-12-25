@@ -15,21 +15,45 @@
     >
     <div class="stat">
       <span>Recent price drops</span><strong>{{ dropCount }}</strong
-      ><small>In the sample inventory</small>
+      ><small>{{ inventory.isLive ? 'In the cached inventory' : 'In the sample inventory' }}</small>
     </div>
   </section>
   <section class="overview" aria-label="Pricing overview">
-    <scout-market-panel [snapshots]="snapshots" />
+    <scout-market-panel [market]="inventory.market" [isLive]="inventory.isLive" />
     <scout-recent-activity [activity]="activity" />
   </section>
   <section class="inventory" aria-labelledby="browse-title">
     <div class="section-heading">
       <div>
         <h2 #browseHeading id="browse-title" tabindex="-1">Matching cars</h2>
-        <p>Sample listings within 150 miles of Louisville</p>
+        <p>
+          {{ inventory.isLive ? 'Cached dealer listings' : 'Sample listings' }} within 150 miles of
+          Louisville
+        </p>
       </div>
       <a class="button button-secondary" routerLink="/watchlist">Open watchlist</a>
     </div>
+    @if (inventory.isLive) {
+      @if (inventory.capturedAt; as capturedAt) {
+        <p class="results-meta">
+          Last refreshed {{ capturedAt | date: 'MMM d, h:mm a' }}.{{
+            inventory.isStale ? ' The latest refresh is delayed.' : ''
+          }}
+        </p>
+        @if (inventory.limited) {
+          <p class="results-meta">
+            This search reached its page limit. The newest results are shown and this snapshot is
+            excluded from trends.
+          </p>
+        }
+        <p class="results-meta">
+          Pocket-fob entry and push-button start need seller verification.
+          <a href="https://auto.dev">Powered by Auto.dev</a>
+        </p>
+      } @else {
+        <p class="results-meta">Live inventory will appear after the first successful refresh.</p>
+      }
+    }
     <div class="filters">
       <label
         >Search
@@ -164,7 +188,7 @@
           [saved]="store.savedIds().has(listing.id)"
           [selected]="compareIds().includes(listing.id)"
           [compareDisabled]="compareIds().length >= maxComparisons"
-          (saveListing)="store.toggle($event)"
+          (saveListing)="watchListing($event)"
           (compareListing)="toggleComparison($event)"
         />
       } @empty {
@@ -208,7 +232,11 @@
           <div>
             <strong>{{
               item.history[0].amount | currency: 'USD' : 'symbol' : '1.0-2'
-            }}</strong><small>Latest asking price</small>
+            }}</strong><small>{{
+              item.listing.seenOn
+                ? 'Seen ' + (item.listing.seenOn | date: 'MMM d' : 'UTC')
+                : 'Latest asking price'
+            }}</small>
           </div>
         </div>
         @if (item.record.quote !== null) {
@@ -224,7 +252,9 @@
               <li>
                 <time [attr.datetime]="point.date">{{
                   point.date | date: 'MMM d, y' : 'UTC'
-                }}</time><span>{{ point.manual ? 'Entered by you' : 'Sample data' }}</span
+                }}</time><span>{{
+                  point.manual ? 'Entered by you' : item.listing.seenOn ? 'Auto.dev' : 'Sample data'
+                }}</span
                 ><strong>{{ point.amount | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
               </li>
             }
@@ -268,10 +298,10 @@
       <p>Median asking prices across matching cars within 150 miles of Louisville.</p>
     </div>
   </div>
-  <scout-market-panel [snapshots]="snapshots" />
+  <scout-market-panel [market]="inventory.market" [isLive]="inventory.isLive" />
   <p class="trend-note">
-    Each sample snapshot counts a car once, using its lowest asking price. Changes can reflect which
-    cars are listed on each date.
+    Each snapshot counts a car once, using its lowest asking price. Changes can reflect which cars
+    are listed on each date.
   </p>
 }
 

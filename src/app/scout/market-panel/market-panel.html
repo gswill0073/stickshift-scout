@@ -2,7 +2,7 @@
   <div class="section-heading">
     <div>
       <h2 id="trend-title">Market trends</h2>
-      <p>Median asking price · Sample data</p>
+      <p>Median asking price · {{ isLive() ? 'Cached snapshots' : 'Sample data' }}</p>
     </div>
     <div class="segment" role="group" aria-label="Market trend condition">
       <button

@@ -18,6 +18,8 @@
           event.drop ? '−' + (event.drop | currency: 'USD' : 'symbol' : '1.0-0') : 'New match'
         }}</span>
       </li>
+    } @empty {
+      <li>No recent matches or price drops yet.</li>
     }
   </ul>
 </section>

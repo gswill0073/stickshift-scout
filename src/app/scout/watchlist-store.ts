@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, inject, Injectable, signal } from '@angular/core';
 
+import { MAX_PRICE_OBSERVATIONS } from './inventory-feed';
 import { Listing, listingUrl, localDateStamp, PricePoint, WatchedListing } from './listing';
 
 const STORAGE_KEY = 'stickshift-scout.watchlist.v1';
@@ -14,13 +15,19 @@ function isDateStamp(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
 
-function isPricePoint(value: unknown): value is PricePoint {
+function isPricePoint(value: unknown, upperLimit: number): value is PricePoint {
   if (!value || typeof value !== 'object') return false;
   const point = value as Record<string, unknown>;
-  return isDateStamp(point['date']) && isPrice(point['amount']);
+  return (
+    isDateStamp(point['date']) &&
+    typeof point['amount'] === 'number' &&
+    Number.isFinite(point['amount']) &&
+    point['amount'] > 0 &&
+    point['amount'] <= upperLimit
+  );
 }
 
-function isImportedListing(value: unknown): value is Listing {
+function isStoredListing(value: unknown, live: boolean): value is Listing {
   if (!value || typeof value !== 'object') return false;
   const listing = value as Record<string, unknown>;
   const photo = listing['photo'] as Record<string, unknown> | undefined;
@@ -45,9 +52,10 @@ function isImportedListing(value: unknown): value is Listing {
     isDateStamp(listing['listedOn']) &&
     Array.isArray(listing['history']) &&
     listing['history'].length > 0 &&
-    listing['history'].every(isPricePoint) &&
-    typeof listing['url'] === 'string' &&
-    listingUrl(listing['url']) !== null
+    listing['history'].every((point) => isPricePoint(point, live ? Infinity : MAX_PRICE)) &&
+    (live ? isDateStamp(listing['seenOn']) : listing['seenOn'] === undefined) &&
+    ((live && listing['url'] === undefined) ||
+      (typeof listing['url'] === 'string' && listingUrl(listing['url']) !== null))
   );
 }
 
@@ -57,10 +65,13 @@ function isWatchedListing(value: unknown): value is WatchedListing {
   return (
     typeof record['listingId'] === 'string' &&
     Array.isArray(record['priceNotes']) &&
-    record['priceNotes'].every(isPricePoint) &&
+    record['priceNotes'].every((point) => isPricePoint(point, MAX_PRICE)) &&
     (record['quote'] === null || isPrice(record['quote'])) &&
     (record['imported'] === undefined ||
-      (isImportedListing(record['imported']) && record['listingId'] === record['imported'].id))
+      (isStoredListing(record['imported'], false) &&
+        record['listingId'] === record['imported'].id)) &&
+    (record['lastSeen'] === undefined ||
+      (isStoredListing(record['lastSeen'], true) && record['listingId'] === record['lastSeen'].id))
   );
 }
 
@@ -74,13 +85,30 @@ export class WatchlistStore {
   readonly storageUnavailable = this.storageIssue.asReadonly();
   readonly savedIds = computed(() => new Set(this.entries().map(({ listingId }) => listingId)));
 
-  toggle(listingId: string): void {
+  toggle(listingId: string, lastSeen?: Listing): void {
     const items = this.entries();
     this.save(
       this.savedIds().has(listingId)
         ? items.filter((entry) => entry.listingId !== listingId)
-        : [...items, { listingId, priceNotes: [], quote: null }],
+        : [...items, { listingId, priceNotes: [], quote: null, lastSeen }],
     );
+  }
+
+  updateSaved(inventory: ReadonlyMap<string, Listing>): void {
+    let changed = false;
+    const items = this.entries().map((entry) => {
+      const latest = inventory.get(entry.listingId);
+      if (!latest?.seenOn || (entry.lastSeen?.seenOn ?? '') >= latest.seenOn) return entry;
+      changed = true;
+      const prices = new Map(
+        [...(entry.lastSeen?.history ?? []), ...latest.history].map((point) => [point.date, point]),
+      );
+      const history = [...prices.values()]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-MAX_PRICE_OBSERVATIONS);
+      return { ...entry, lastSeen: { ...latest, history } };
+    });
+    if (changed) this.save(items);
   }
 
   addImported(listing: Listing): boolean {

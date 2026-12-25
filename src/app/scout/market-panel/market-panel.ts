@@ -1,9 +1,9 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
-import { Condition, Snapshot } from '../listing';
+import type { Condition } from '../listing';
+import type { PriceSeries } from '../inventory-feed';
 import { MarketChart } from '../market-chart/market-chart';
-import { marketSeries } from '../market-prices';
 
 @Component({
   selector: 'scout-market-panel',
@@ -13,9 +13,10 @@ import { marketSeries } from '../market-prices';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MarketPanel {
-  readonly snapshots = input.required<readonly Snapshot[]>();
+  readonly market = input.required<PriceSeries>();
+  readonly isLive = input(false);
   protected readonly trendCondition = signal<Condition>('used');
-  protected readonly series = computed(() => marketSeries(this.snapshots(), this.trendCondition()));
+  protected readonly series = computed(() => this.market()[this.trendCondition()]);
   protected readonly latestMarketPrice = computed(() => this.series().at(-1));
   protected readonly marketChange = computed(() => {
     const prices = this.series();

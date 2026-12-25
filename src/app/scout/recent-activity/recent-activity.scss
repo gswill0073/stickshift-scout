@@ -73,3 +73,9 @@ p {
 .activity-value.drop {
   color: var(--positive);
 }
+
+.activity li:only-child:not(:has(.activity-mark)) {
+  display: block;
+  color: var(--muted);
+  font-size: 0.81rem;
+}

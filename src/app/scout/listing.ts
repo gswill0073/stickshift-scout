@@ -23,6 +23,7 @@ export interface Listing {
   readonly distance: number | null;
   readonly entry: EntryEvidence;
   readonly listedOn: string;
+  readonly seenOn?: string;
   readonly history: readonly PricePoint[];
   readonly url?: string;
   readonly photo?: { readonly src: string; readonly sample: boolean };
@@ -33,6 +34,7 @@ export interface WatchedListing {
   readonly priceNotes: readonly PricePoint[];
   readonly quote: number | null;
   readonly imported?: Listing;
+  readonly lastSeen?: Listing;
 }
 
 export interface Snapshot {

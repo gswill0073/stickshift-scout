@@ -42,3 +42,8 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local Worker configuration and secrets
+/worker/wrangler.jsonc
+.dev.vars*
+.wrangler/
